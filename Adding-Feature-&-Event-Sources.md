@@ -13,6 +13,8 @@ You must define pin abbreviations for the types of pins you plan to add. The abb
 ## Inclusion on helioviewer.org
 Once you've added the API that returns results in the [Helioviewer Event Format](https://api.beta.helioviewer.org/docs/v2/appendix/helioviewer_event_format.html) you must add a line to [_loadStartingLayers](https://github.com/Helioviewer-Project/helioviewer.org/blob/master/resources/js/Events/HelioviewerEventLayerManager.js#L41) to include a call to your new API. This is the only addition that needs to be made to the front end.
 
+You must also add a new pin which has the file name of "2 letter abbreviation".png and "2 letter abbreviation"@2x.png. This must be added [here](https://github.com/Helioviewer-Project/helioviewer.org/tree/master/resources/images/eventMarkers) on the helioviewer.org repository and [here](https://github.com/Helioviewer-Project/api/tree/master/docroot/resources/images/eventMarkers) on the API side. They're required on the front end obviously for the pins. And on the API side for creating screenshots and videos.
+
 # Supporting Screenshots
 For the new feature to show up in screenshots, you must add an internal call to the function that returns data in the Helioviewer Event Format [here](https://github.com/Helioviewer-Project/api/blob/master/src/Image/Composite/HelioviewerCompositeImage.php#L601). Look for a function call to `GetLatestNormalizedFlarePredictions` to see how it is done for the flare predictions. This is the only addition needed to support screenshots and movies.
 
@@ -26,6 +28,12 @@ The image timeline data APIs have 2 possible return types.
 Type #1 is used when the user is zoomed in on the event timeline. In this case, the back end chooses a resolution between "m", "5m", and "15m". For all intents and purposes, these values have the same meaning, and event specific data should be returned.
 
 Type #2 is used when the user is zoomed out enough that the back end decides the resolution should be "30m", "h", "D", "M", or "Y". These correspond to 30 minute blocks, hour blocks, day blocks, month blocks, and year blocks. In this case, the values returned should be an array of lists in the form [unix_timestamp in milleseconds, # of events in this bucket]
+
+## Adding Color
+This should ideally be the same color as your pin. You only need to add your 2 letter abbreviation to [this constant](https://github.com/Helioviewer-Project/api/blob/c70f335d19575d96858db5e4acd79699c2a53d01/src/Database/Statistics.php#L18) `Statistics.php:EVENT_COLORS` along with the hex color. This color will be used in the image timeline to represent this feature.
+
+## Adding the key
+You will also need to add your abbreviation to `Statistics.php:EVENT_KEYS` in the same place you added the color. See Adding Color above.
 
 ## Event Specific Data
 Event specific data is a list of data objects where each object has the following fields:
