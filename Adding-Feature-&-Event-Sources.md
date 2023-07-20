@@ -1,3 +1,5 @@
+2023-07-21 This page contains outdated information and needs to be updated.
+
 This page discusses how to add new feature and event datasources to Helioviewer. It's based on the work done to integrate the [CCMC Flare Prediction Scoreboard](https://ccmc.gsfc.nasa.gov/scoreboards/flare/) into Helioviewer.
 
 # Data Source
