@@ -6,7 +6,7 @@ You will need to know the following things about your new datasource:
 * The exact source name
 
 ## 1.a. Getting the exact source name
-This is the name that the data ingestion scripts will see when importing the jp2 image. To get the exact name, download a jp2 for each new measurement, and execute `<api>/scripts/get_datasource_name.py <jp2 file>`
+This is the name that the data ingestion scripts will see when importing the jp2 image. To get the exact name, download a jp2 for each new measurement, and execute `<api>/management/data/get_jp2_info.py <jp2 file>`
 
 This will print the information found in the FITS header which is needed for data ingestion. For example, for EUI HRI 1216, it prints the following
 
