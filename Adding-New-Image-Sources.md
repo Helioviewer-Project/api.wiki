@@ -8,6 +8,9 @@ You will need to know the following things about your new datasource:
 ## 1.a. Getting the exact source name
 This is the name that the data ingestion scripts will see when importing the jp2 image. To get the exact name, download a jp2 for each new measurement, and execute `<api>/management/data/get_jp2_info.py <jp2 file>`
 
+NOTE: This script requires a connection to the Helioviewer database, so it should be executed within a Helioviewer server environment.
+If you're using the docker compose environment, then execute this within the helioviewer-api container.
+
 This will print the information found in the FITS header which is needed for data ingestion. For example, for EUI HRI 1216, it prints the following
 
 ```
