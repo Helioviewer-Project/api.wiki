@@ -23,6 +23,33 @@ measurement: 1216
 
 These are the values that must be set in the `datasource_property` table for data ingestion to work.
 
+## 1.b Custom Labels
+
+The default `observatory`, `instrument`, `detector`, `measurement` covers the hierarchy for many data sources,
+but it doesn't cover all of them. For example, the RHESSI instrument uses `observatory`, `energy band`, `reconstruction method` instead.
+
+To enable custom fields, you must enable the pipeline to extract your desired labels from the jp2 metadata by updating `jp2parser.py:JP2parser:getData`. For reference, RHESSI is handled by adding extra processing. pseudocode below:
+
+```
+def getData():
+  ...
+    if image["observatory"] == "RHESSI":
+      execute rhessi specific processing
+  ...
+
+def _process_rhessi_extras(...):
+  add energy band to the data dictionary.
+  add reconstruction method to the data dictionary.
+```
+
+Then in `jp2.py:insert_images`, update the processing to read your labels.
+This function reads the fields returned by `jp2parser`'s `getData()`.
+
+```
+if img["observatory"] == "RHESSI":
+  leafs = ["observatory", "energy_band", "reconstruction_method"]
+```
+
 # 2. Create Datasource IDs
 The first step is to create new ids for each measurement. Update `<api>/install/helioviewer/db.py:create_datasource_table` with the new data source.
 
@@ -35,12 +62,13 @@ TODO: Still need to understand layeringOrder, sourceIdGroup, and displayOrder. F
 - Set enabled to 0
 
 # 3. Create datasource properties
-Each new data source created in step 2 needs four fields in the `datasource_property` table. This is the text that will show up in the UI. Typically this will use uiOrder 1, 2, 3, 4 in the form Observatory, Instrument, Detector, Measurement. All of this information can be gathered with information in section 1.a.
+Each new data source created in step 2 need fields added to the `datasource_property` table. This is the text that will show up in the UI. Typically this will use uiOrder 1, 2, 3, 4 in the form Observatory, Instrument, Detector, Measurement. All of this information can be gathered with information in section 1.a. If you're using custom fields, the `name` field can be used to set the label, and the
+`fitsName` field should match the value read from a jp2 file for your custom label.
 
 Add these property insertions to the sql file created in section 2.
 
 `name` Is the display name that will be shown in the web application
-`fitsName` Is the value in the FITS metadata used for data ingestion
+`fitsName` Is the value in the image metadata used for data ingestion
 `description` should be the expanded name of the acronym.
 `uiOrder` is the order the dropdowns should appear.
 
