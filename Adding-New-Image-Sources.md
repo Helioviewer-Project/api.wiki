@@ -1,11 +1,47 @@
+# 0. Learn about the Pipeline
+In this section, I discuss how images go from an observatory to being available on Helioviewer.
+From this information, I hope that the following steps for adding new data will make sense, and will give you some context about the updates that need to be made.
+
+## Source Data
+During an observatory's regular operation, the measurements made are typically processed into a Flexible Image Transport System (FITS) file.
+There are various kinds of FITS files (typically called level X) which have gone through various levels of processing.
+There are FITS files that consist of raw measurement data, these usually aren't suitable for visualization purposes.
+Then there are FITS files that have gone through some processing to make them presentable.
+These are the types of FITS files we prefer for Helioviewer.
+
+## JPEG 2000 Compression
+Helioviewer makes use of the JPEG2000 (`*.jp2`) file format.
+This type of image format boasts excellent compression ratios,
+allows embedding arbitrary metadata in the files,
+allows reading partial regions of an image,
+and allows multiple images to be merged into a single file.
+In order for data to be used in Helioviewer, the FITS images have to be converted into a grayscale JPEG2000 files, with the FITS header containing World Coordinate System (WCS) information embedded as XML within the jpeg2000 file.
+
+## Helioviewer Preprocessing
+Creation of FITS and JPEG2000 files are considered upstream processes.
+The Helioviewer Project doesn't manage creation of jpeg2000 files, we retrieve them from data providers.
+
+When Helioviewer gets a new source of jpeg2000 files, a patch has to be applied to Helioviewer's source code to be able to serve
+the images. The patch has to do the following:
+
+- Define where to get the jp2 image files.
+- Add new database identifiers for the new data source.
+- Define a selection hierarchy for the Helioviewer UI (i.e. user will select SOHO > LASCO > C2, or SDO > AIA > 304.
+- Define how to read the jp2 files if non-standard fields are used.
+- Define image processing steps such as adding color or making portions of the image transparent.
+- Define watermark information, the text that appears for the data source Helioviewer movies & screenshots.
+
+After these updates are made, Helioviewer will be able to read a list of jpeg2000 files, add them to its internal database of images,
+and enable loading the images on Helioviewer.org and JHelioviewer.
+
 # 1. Gather Information
-You will need to know the following things about your new datasource:
+In general, you will need to know the following things about your new datasource:
 
-* A URL to the web directory that contains the jp2 images OR have the jp2 images in a local folder.
-* All the different measurements provided by the new source
-* The exact source name
+* Where to get jp2 images. This can be a remote web directory with jp2 files, or a local folder with jp2 files.
+* All the different instruments and measurements that are provided by your new datasource, and an idea of the selection hierarchy 
+* Machine readable information available from your jp2 files. This comes from FITS metadata embedded as XML in the jp2 file.
 
-## 1.a. Getting the exact source name
+## 1.a. Getting machine readable information
 This is the name that the data ingestion scripts will see when importing the jp2 image. To get the exact name, download a jp2 for each new measurement, and execute `<api>/management/data/get_jp2_info.py <jp2 file>`
 
 NOTE: This script requires a connection to the Helioviewer database, so it should be executed within a Helioviewer server environment.
