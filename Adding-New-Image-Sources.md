@@ -1,7 +1,7 @@
 # 1. Gather Information
 You will need to know the following things about your new datasource:
 
-* A URL to the web directory that contains the jp2 images
+* A URL to the web directory that contains the jp2 images OR have the jp2 images in a local folder.
 * All the different measurements provided by the new source
 * The exact source name
 
