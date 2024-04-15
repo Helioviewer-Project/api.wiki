@@ -153,7 +153,7 @@ When you have the appropriate color pngs in `<api>/docroot/resources/images/colo
 # 6 Test
 That's all that needs to be done. Test downloader.py and make sure that the downloader is able to parse files from the new server. Then check Helioviewer to verify how the images are displayed.
 
-# Troubleshooting
+# Appendix A - Troubleshooting
 This section details problems that have been observed when trying to add new image sources.
 
 ## Bad Date Format
@@ -174,3 +174,223 @@ KeyError: '304'
 ```
 
 If you see this, check the file that it's failing on, and refer to section 1.a. for details on what to add to the database.
+
+# Appendix B - FITS Fields
+For the best compatibility and user experience, the FITS header should be transformed into XML and embedded as an XMLBox in the JPEG2000 header.
+It looks like this (as an example):
+
+<details>
+  <summary>Sample Header</summary>
+
+```
+XML Box (xml ) @ (6500, 6423)
+    <meta>
+    <fits>
+    <SIMPLE>1</SIMPLE>
+    <BITPIX>16</BITPIX>
+    <NAXIS>2</NAXIS>
+    <NAXIS1>4096</NAXIS1>
+    <NAXIS2>4096</NAXIS2>
+    <EXTEND>1</EXTEND>
+    <ORIGIN>SDO</ORIGIN>
+    <DATE>2021-06-01T00:09:33.000</DATE>
+    <TELESCOP>SDO</TELESCOP>
+    <INSTRUME>AIA_4</INSTRUME>
+    <DATE-OBS>2021-06-01T00:01:29.132</DATE-OBS>
+    <T_OBS>2021-06-01T00:01:30.583</T_OBS>
+    <TOBSSTEP>1.00000</TOBSSTEP>
+    <TOBSEPOC>1977.01.01_00:00:00.000_TAI</TOBSEPOC>
+    <CAMERA>4</CAMERA>
+    <IMG_TYPE>LIGHT</IMG_TYPE>
+    <EXPTIME>2.9020560</EXPTIME>
+    <EXPSDEV>0.00020240554</EXPSDEV>
+    <INT_TIME>3.1484375</INT_TIME>
+    <WAVELNTH>304</WAVELNTH>
+    <WAVEUNIT>angstrom</WAVEUNIT>
+    <WAVE_STR>304_THIN</WAVE_STR>
+    <FSN>235893077</FSN>
+    <FID>0</FID>
+    <LVL_NUM>1.50000</LVL_NUM>
+    <QUALLEV0>0</QUALLEV0>
+    <QUALITY>1073741824</QUALITY>
+    <TOTVALS>16777216</TOTVALS>
+    <DATAVALS>16777216</DATAVALS>
+    <MISSVALS>0</MISSVALS>
+    <PERCENTD>100.000</PERCENTD>
+    <DATAMIN>-7</DATAMIN>
+    <DATAMAX>988</DATAMAX>
+    <DATAMEDN>3</DATAMEDN>
+    <DATAMEAN>4.7359357</DATAMEAN>
+    <DATARMS>6.4962573</DATARMS>
+    <DATASKEW>7.4229717</DATASKEW>
+    <DATAKURT>284.68384</DATAKURT>
+    <OSCNMEAN>0</OSCNMEAN>
+    <OSCNRMS>0</OSCNRMS>
+    <FLAT_REC>aia.flatfield[:#655]</FLAT_REC>
+    <CTYPE1>HPLN-TAN</CTYPE1>
+    <CUNIT1>arcsec</CUNIT1>
+    <CRVAL1>0.00000</CRVAL1>
+    <CDELT1>0.60000002</CDELT1>
+    <CRPIX1>2048.50</CRPIX1>
+    <CTYPE2>HPLT-TAN</CTYPE2>
+    <CUNIT2>arcsec</CUNIT2>
+    <CRVAL2>0.00000</CRVAL2>
+    <CDELT2>0.60000002</CDELT2>
+    <CRPIX2>2048.50</CRPIX2>
+    <CROTA2>0.00000</CROTA2>
+    <R_SUN>1577.4635</R_SUN>
+    <MPO_REC>sdo.master_pointing[:#1458]</MPO_REC>
+    <INST_ROT>-0.13163900</INST_ROT>
+    <IMSCL_MP>0.60016501</IMSCL_MP>
+    <X0_MP>2068.8899</X0_MP>
+    <Y0_MP>2009.7500</Y0_MP>
+    <RSUN_LF>0</RSUN_LF>
+    <X0_LF>0</X0_LF>
+    <Y0_LF>0</Y0_LF>
+    <ASD_REC>sdo.lev0_asd_0004[:#89405241]</ASD_REC>
+    <SAT_Y0>-5.8003411</SAT_Y0>
+    <SAT_Z0>9.1231413</SAT_Z0>
+    <SAT_ROT>3.1858184e-05</SAT_ROT>
+    <ACS_MODE>SCIENCE</ACS_MODE>
+    <ACS_ECLP>NO</ACS_ECLP>
+    <ACS_SUNP>YES</ACS_SUNP>
+    <ACS_SAFE>NO</ACS_SAFE>
+    <ACS_CGT>GT3</ACS_CGT>
+    <ORB_REC>sdo.fds_orbit_vectors[2021.06.01_00:01:00_UTC]</ORB_REC>
+    <DSUN_REF>1.4959787e+11</DSUN_REF>
+    <DSUN_OBS>1.5167896e+11</DSUN_OBS>
+    <RSUN_REF>6.9600000e+08</RSUN_REF>
+    <RSUN_OBS>946.47807</RSUN_OBS>
+    <GCIEC_X>0</GCIEC_X>
+    <GCIEC_Y>0</GCIEC_Y>
+    <GCIEC_Z>0</GCIEC_Z>
+    <HCIEC_X>0</HCIEC_X>
+    <HCIEC_Y>0</HCIEC_Y>
+    <HCIEC_Z>0</HCIEC_Z>
+    <OBS_VR>2327.1037</OBS_VR>
+    <OBS_VW>28223.582</OBS_VW>
+    <OBS_VN>5788.5049</OBS_VN>
+    <CRLN_OBS>88.404388</CRLN_OBS>
+    <CRLT_OBS>-0.66814470</CRLT_OBS>
+    <CAR_ROT>2244</CAR_ROT>
+    <ROI_NWIN>268435456</ROI_NWIN>
+    <ROI_SUM>0</ROI_SUM>
+    <ROI_NAX1>0</ROI_NAX1>
+    <ROI_NAY1>0</ROI_NAY1>
+    <ROI_LLX1>0</ROI_LLX1>
+    <ROI_LLY1>0</ROI_LLY1>
+    <ROI_NAX2>0</ROI_NAX2>
+    <ROI_NAY2>0</ROI_NAY2>
+    <ROI_LLX2>0</ROI_LLX2>
+    <ROI_LLY2>0</ROI_LLY2>
+    <ISPSNAME>aia.lev0_isp_0011</ISPSNAME>
+    <ISPPKTIM>2021-06-01T00:01:27.507</ISPPKTIM>
+    <ISPPKTVN>001.197</ISPPKTVN>
+    <AIVNMST>453</AIVNMST>
+    <AIMGOTS>2001196927</AIMGOTS>
+    <ASQHDR>3457118549</ASQHDR>
+    <ASQTNUM>3</ASQTNUM>
+    <ASQFSN>235893077</ASQFSN>
+    <AIAHFSN>235893069</AIAHFSN>
+    <AECDELAY>1534</AECDELAY>
+    <AIAECTI>0</AIAECTI>
+    <AIASEN>0</AIASEN>
+    <AIFDBID>241</AIFDBID>
+    <AIMGOTSS>13697</AIMGOTSS>
+    <AIFCPS>4</AIFCPS>
+    <AIFTSWTH>0</AIFTSWTH>
+    <AIFRMLID>3337</AIFRMLID>
+    <AIFTSID>40960</AIFTSID>
+    <AIHISMXB>7</AIHISMXB>
+    <AIHIS192>0</AIHIS192>
+    <AIHIS348>8252211</AIHIS348>
+    <AIHIS604>8388011</AIHIS604>
+    <AIHIS860>8388608</AIHIS860>
+    <AIFWEN>204</AIFWEN>
+    <AIMGSHCE>2900</AIMGSHCE>
+    <AECTYPE>0</AECTYPE>
+    <AECMODE>ON</AECMODE>
+    <AISTATE>CLOSED</AISTATE>
+    <AIAECENF>1</AIAECENF>
+    <AIFILTYP>0</AIFILTYP>
+    <AIMSHOBC>53.891998</AIMSHOBC>
+    <AIMSHOBE>67.351997</AIMSHOBE>
+    <AIMSHOTC>39.855999</AIMSHOTC>
+    <AIMSHOTE>24.927999</AIMSHOTE>
+    <AIMSHCBC>2955.7241</AIMSHCBC>
+    <AIMSHCBE>2969.4719</AIMSHCBE>
+    <AIMSHCTC>2941.7720</AIMSHCTC>
+    <AIMSHCTE>2927.2839</AIMSHCTE>
+    <AICFGDL1>0</AICFGDL1>
+    <AICFGDL2>25</AICFGDL2>
+    <AICFGDL3>89</AICFGDL3>
+    <AICFGDL4>236</AICFGDL4>
+    <AIFOENFL>1</AIFOENFL>
+    <AIMGFSN>3</AIMGFSN>
+    <AIMGTYP>0</AIMGTYP>
+    <AIAWVLEN>8</AIAWVLEN>
+    <AIAGP1>0</AIAGP1>
+    <AIAGP2>0</AIAGP2>
+    <AIAGP3>0</AIAGP3>
+    <AIAGP4>0</AIAGP4>
+    <AIAGP5>0</AIAGP5>
+    <AIAGP6>0</AIAGP6>
+    <AIAGP7>0</AIAGP7>
+    <AIAGP8>281</AIAGP8>
+    <AIAGP9>345</AIAGP9>
+    <AIAGP10>748</AIAGP10>
+    <AGT1SVY>7</AGT1SVY>
+    <AGT1SVZ>-20</AGT1SVZ>
+    <AGT2SVY>-4</AGT2SVY>
+    <AGT2SVZ>-16</AGT2SVZ>
+    <AGT3SVY>-2</AGT3SVY>
+    <AGT3SVZ>0</AGT3SVZ>
+    <AGT4SVY>57</AGT4SVY>
+    <AGT4SVZ>123</AGT4SVZ>
+    <AIMGSHEN>12</AIMGSHEN>
+    <RECNUM>230361239</RECNUM>
+    <DRMS_ID>aia_test.lev1p5:230361239:image_lev1p5</DRMS_ID>
+    <PRIMARYK>T_OBS, WAVELNTH</PRIMARYK>
+    <HEADSUM>HfdQKZaNHdaNHZaN</HEADSUM>
+    <LONGSTRN>OGIP 1.0</LONGSTRN>
+    <BLANK>-32768</BLANK>
+    <CHECKSUM>ZMjebJhdZJhdbJhd</CHECKSUM>
+    <DATASUM>3404142404</DATASUM>
+    <DATE_OBS>2021-06-01T00:01:29.132</DATE_OBS>
+    <XCEN>0.0000000</XCEN>
+    <YCEN>0.0000000</YCEN>
+    <history>
+    FITSHEAD2STRUCT run at: Tue Jun  1 14:07:45 2021
+    </history>
+    <comment>
+    FITS (Flexible Image Transport System) format is defined in 'Astronomy
+    and Astrophysics', volume 376, page 359; bibcode: 2001A&amp;A...376..359H
+    This FITS file may contain long string keyword values that are
+    continued over multiple keywords.  The HEASARC convention uses the &amp;
+    character at the end of each substring which is then continued
+    on the next keyword which has the name CONTINUE.
+    FITSHEAD2STRUCT
+    </comment>
+    </fits>
+    <helioviewer>
+    <HV_ROTATION>0.00000</HV_ROTATION>
+    <HV_JP2GEN_VERSION>0.8</HV_JP2GEN_VERSION>
+    <HV_JP2GEN_BRANCH_REVISION>No valid revision number found. Bazaar not installed? Using HV_WRITTENBY manually included revision number: 84 [2011/01/10, https://launchpad.net/jp2gen] : % SPAWN: Error managing child process.:  No such file or directory</HV_JP2GEN_BRANCH_REVISION>
+    <HV_HVS_DETAILS_FILENAME>hvs_version5.pro</HV_HVS_DETAILS_FILENAME>
+    <HV_HVS_DETAILS_FILENAME_VERSION>5.0</HV_HVS_DETAILS_FILENAME_VERSION>
+    <HV_COMMENT>JP2 file created locally at Lockheed LMSAL using hv_aia_list2jp2_gs2 at Tue Jun  1 14:07:45 2021.
+    Contact Helioviewer LMSAL Franchise (slater@lmsal.com) for more details/questions/comments regarding this JP2 file.
+    HVS (Helioviewer setup) file used to create this JP2 file: hvs_version5.pro (version 5.0).
+    FITS to JP2 source code provided by ESA/NASA Helioviewer Project [contact the Helioviewer Project at webmaster@helioviewer.org][NASA-GSFC] and is available for download at https://launchpad.net/jp2gen.
+    Please contact the source code providers if you suspect an error in the source code.
+    Full source code for the entire Helioviewer Project can be found at https://launchpad.net/helioviewer.</HV_COMMENT>
+    <HV_SUPPORTED>TRUE</HV_SUPPORTED>
+    </helioviewer>
+    </meta>
+```
+
+</details>
+
+Helioviewer depends on information in the header for position images.
+Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details.
+Having the full header means if there is an update to take advantage of other features present in the header, the information will already be present in the header.
