@@ -394,3 +394,22 @@ XML Box (xml ) @ (6500, 6423)
 Helioviewer depends on information in the header for position images.
 Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details.
 Having the full header means if there is an update to take advantage of other features present in the header, the information will already be present in the header.
+
+In case the header is missing some fields required by Helioviewer, this is a list of required values:
+
+| FITS Key | Description |
+|----------|-------------|
+| DSUN_OBS | Distance between the observer and the sun, in meters |
+| SOLAR_R  | Width of the sun in the image, in pixels. Can be used in place of DSUN_OBS, but prefer DSUN_OBS |
+| RADIUS   | Same description as SOLAR_R, prefer DSUN_OBS |
+| NAXIS1   | Image width in pixels |
+| NAXIS2   | Image height in pixels |
+| CRPIX1 / CRPIX2   | x,y pixel coordinate of the reference pixel. Can be outside of the image |
+| CRVAL1 / CRVAL2   | HPC coordinate of the reference pixel in arcseconds |
+| CDELT1 / CDELT2   | Area represented by the pixel in arcseconds per pixel. Often called Image Scale. Helioviewer required CDELT1 == CDELT2 | TELESCOP | Name of the observatory i.e. SDO, SOHO, Hinode |
+| DETECTOR | Detector used to create the image i.e C2/C3 for LASCO or COR1, COR2 for STEREO. |
+| INSTRUME | Instrument of the observatory used to create the image i.e. EIT, MDI for SOHO or AIA, HMI for SDO. |
+| DATE-OBS | Date and time the image was taken |
+
+
+
