@@ -30,6 +30,7 @@ the images. The patch has to do the following:
 - Define how to read the jp2 files if non-standard fields are used.
 - Define image processing steps such as adding color or making portions of the image transparent.
 - Define watermark information, the text that appears for the data source Helioviewer movies & screenshots.
+- Add attribution to the helioviewer.org About Dialog.
 
 After these updates are made, Helioviewer will be able to read a list of jpeg2000 files, add them to its internal database of images,
 and enable loading the images on Helioviewer.org and JHelioviewer.
