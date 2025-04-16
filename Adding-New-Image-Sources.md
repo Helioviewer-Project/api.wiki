@@ -400,14 +400,14 @@ In case the header is missing some fields required by Helioviewer, this is a lis
 
 | FITS Key | Description |
 |----------|-------------|
-| DSUN_OBS | Distance between the observer and the sun, in meters |
-| SOLAR_R  | Width of the sun in the image, in pixels. Can be used in place of DSUN_OBS, but prefer DSUN_OBS |
-| RADIUS   | Same description as SOLAR_R, prefer DSUN_OBS |
+| DSUN_OBS or DSUN | Distance between the observer and the sun, in meters |
+| SOLAR_R or RADIUS  | Width of the sun's radius in the image, in pixels. |
 | NAXIS1   | Image width in pixels |
 | NAXIS2   | Image height in pixels |
-| CRPIX1 / CRPIX2   | x,y pixel coordinate of the reference pixel. Can be outside of the image |
+| CRPIX1 / CRPIX2   | x,y pixel coordinate of the reference pixel measured from the bottom left of the image. Can be outside of the image |
 | CRVAL1 / CRVAL2   | HPC coordinate of the reference pixel in arcseconds |
-| CDELT1 / CDELT2   | Area represented by the pixel in arcseconds per pixel. Often called Image Scale. Helioviewer requires CDELT1 == CDELT2 | TELESCOP | Name of the observatory i.e. SDO, SOHO, Hinode |
+| CDELT1 / CDELT2   | Area represented by the pixel in arcseconds per pixel. Often called Image Scale. Helioviewer requires CDELT1 == CDELT2 |
+| TELESCOP | Name of the observatory i.e. SDO, SOHO, Hinode |
 | DETECTOR | Detector used to create the image i.e C2/C3 for LASCO or COR1, COR2 for STEREO. |
 | INSTRUME | Instrument of the observatory used to create the image i.e. EIT, MDI for SOHO or AIA, HMI for SDO. |
 | DATE-OBS | Date and time the image was taken |
