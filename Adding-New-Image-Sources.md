@@ -406,7 +406,7 @@ In case the header is missing some fields required by Helioviewer, this is a lis
 | NAXIS2   | Image height in pixels |
 | CRPIX1 / CRPIX2   | x,y pixel coordinate of the reference pixel measured from the bottom left of the image. Can be outside of the image |
 | CRVAL1 / CRVAL2   | HPC coordinate of the reference pixel in arcseconds |
-| CDELT1 / CDELT2   | Area represented by the pixel in arcseconds per pixel. Often called Image Scale. Helioviewer requires CDELT1 == CDELT2 |
+| CDELT1 / CDELT2   | Area represented by the pixel in arcseconds per pixel. Often called Image Scale. Helioviewer requires CDELT1 == CDELT2 (This is an open issue, we need to remove this requirement) |
 | TELESCOP | Name of the observatory i.e. SDO, SOHO, Hinode |
 | DETECTOR | Detector used to create the image i.e C2/C3 for LASCO or COR1, COR2 for STEREO. |
 | INSTRUME | Instrument of the observatory used to create the image i.e. EIT, MDI for SOHO or AIA, HMI for SDO. |
