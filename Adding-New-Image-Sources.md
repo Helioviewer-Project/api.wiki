@@ -397,22 +397,20 @@ XML Box (xml ) @ (6500, 6423)
 
 The structure of the JPEG2000 header is
 ```
-> `<meta>`
->  `<fits>`
->  `.`
->  `.`
->  `.`
->  `</fits>`
->  `<helioviewer>`
- .`
- .`
- .`
- </helioviewer>`
-</meta>`
+<meta>
+ <fits>
+ .
+ .
+ .
+ </fits>
+ <helioviewer>
+ .
+ .
+ .
+ </helioviewer>
+</meta>
 ```
-Helioviewer depends on information in the header for position images.
-Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details.
-Having the full header means if there is an update to take advantage of other features present in the header, the information will already be present in the header.
+Helioviewer depends on information in the `<fits>...</fits>` header to position images. The `<helioviewer>...</helioviewer>` enclosure can be used to store provenance and data processing information as needed. The `<helioviewer>` keyword is also used by SunPy to distinguish the JPEG2000 image from its source FITS file.  Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details. Having the full header means if there is an update to take advantage of other features present in the header, the information will already be present in the header.
 
 In case the header is missing some fields required by Helioviewer, this is a list of required values:
 
