@@ -3,11 +3,9 @@ In this section, I discuss how images go from an observatory to being available 
 From this information, I hope that the following steps for adding new data will make sense, and will give you some context about the updates that need to be made.
 
 ## Source Data
-During an observatory's regular operation, the measurements made are typically processed into a Flexible Image Transport System (FITS) file.
-There are various kinds of FITS files (typically called level X) which have gone through various levels of processing.
-There are FITS files that consist of raw measurement data, these usually aren't suitable for visualization purposes.
-Then there are FITS files that have gone through some processing to make them presentable.
-These are the types of FITS files we prefer for Helioviewer.
+During an observatory's regular operation, the measurements made are typically processed into a Flexible Image Transport System (FITS) file. Science data is typically processed to different levels. FITS files that contain data at lower processing levels are typically not ideal for visualization purposes. FITS files at higher data processing levels are more commonly used for analysis and visualization. These data are preferred as the source files that are used to make a JPEG2000 file for use with the Helioviewer Project.
+
+Mission/instrument teams typically produce images of their data in JPEG or PNG format for visualization. There is usually a process that takes the higher-level FITS file and applies some image scaling and a colormap (color table) to produce an image. We recommend using the same image scaling process for producing a JPEG2000 image.
 
 ## JPEG 2000 Compression
 Helioviewer makes use of the JPEG2000 (`*.jp2`) file format.
@@ -15,7 +13,8 @@ This type of image format boasts excellent compression ratios,
 allows embedding arbitrary metadata in the files,
 allows reading partial regions of an image,
 and allows multiple images to be merged into a single file.
-In order for data to be used in Helioviewer, the FITS images have to be converted into a grayscale JPEG2000 files, with the FITS header containing World Coordinate System (WCS) information embedded as XML within the jpeg2000 file.
+
+In order for data to be used in Helioviewer, the FITS images have to be converted into a grayscale JPEG2000 files, with the FITS header containing World Coordinate System (WCS) information embedded as XML within the jpeg2000 file. Example JPEG2000 headers are shown below. Helioviewer Project clients - helioviewer.org, JHelioviewer and SunPy - use the FITS header information to correctly overlay images in the client.
 
 ## Helioviewer Preprocessing
 Creation of FITS and JPEG2000 files are considered upstream processes.
