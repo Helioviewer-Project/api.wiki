@@ -396,18 +396,18 @@ XML Box (xml ) @ (6500, 6423)
 </details>
 
 The structure of the JPEG2000 header is
-`<meta>`
- `<fits>`
- `.`
- `.`
- `.`
- `</fits>`
- `<helioviewer>`
- `.`
- `.`
- `.`
- `</helioviewer>`
-`</meta>`
+> `<meta>`
+>  `<fits>`
+>  `.`
+>  `.`
+>  `.`
+>  `</fits>`
+>  `<helioviewer>`
+>  `.`
+>  `.`
+>  `.`
+>  `</helioviewer>`
+> `</meta>`
 
 Helioviewer depends on information in the header for position images.
 Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details.
