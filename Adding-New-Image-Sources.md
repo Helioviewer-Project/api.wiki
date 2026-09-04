@@ -7,6 +7,8 @@ During an observatory's regular operation, the measurements made are typically p
 
 Mission/instrument teams typically produce images of their data in JPEG or PNG format for visualization. There is usually a process that takes the higher-level FITS file and applies some image scaling and a colormap (color table) to produce an image. We recommend using the same image scaling process for producing a JPEG2000 image.
 
+Finally, we require that the JPEG2000 images produced are rotated so that "north is up", meaning that the north-south rotation axis of the Sun is parallel with the vertical axis of the array the data is held in. We are working to remove this requirement but it does have implications for the metadata stored in the JPEG2000 file.
+
 ## JPEG 2000 Compression
 Helioviewer makes use of the JPEG2000 (`*.jp2`) file format.
 This type of image format boasts excellent compression ratios,
@@ -15,6 +17,8 @@ allows reading partial regions of an image,
 and allows multiple images to be merged into a single file.
 
 In order for data to be used in Helioviewer, the FITS images have to be converted into a grayscale JPEG2000 files, with the FITS header containing World Coordinate System (WCS) information embedded as XML within the jpeg2000 file. Example JPEG2000 headers are shown below. Helioviewer Project clients - helioviewer.org, JHelioviewer and SunPy - use the FITS header information to correctly overlay images in the client.
+
+Helioviewer clients read the `<fits>...</fits>` part of the JPEG2000 metadata to calculate where the image should be rendered in the client. If the source data is not provided so that "north is up", then the WCS in the `<fits>...</fits>` part of the JPEG2000 metadata needs to be changed to fulfill the "north is up" requirement. Although not required, we recommend storing the original rotation information in the `<helioviewer>...</helioviewer>` part of the metadata.
 
 ## Helioviewer Preprocessing
 Creation of FITS and JPEG2000 files are considered upstream processes.
@@ -390,6 +394,20 @@ XML Box (xml ) @ (6500, 6423)
 ```
 
 </details>
+
+The structure of the JPEG2000 header is
+`<meta>`
+ `<fits>`
+ `.`
+ `.`
+ `.`
+ `</fits>`
+ `<helioviewer>`
+ `.`
+ `.`
+ `.`
+ `</helioviewer>`
+`</meta>`
 
 Helioviewer depends on information in the header for position images.
 Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details.
