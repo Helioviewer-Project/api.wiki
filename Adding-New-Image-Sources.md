@@ -417,7 +417,7 @@ In case the header is missing some fields required by Helioviewer, this is a lis
 | FITS Key | Description |
 |----------|-------------|
 | DSUN_OBS or DSUN | Distance between the observer and the sun, in meters |
-| SOLAR_R or RADIUS  | Width of the sun's radius in the image, in pixels. |
+| SOLAR_R or RADIUS  | Width of the sun's radius in the image, in pixels. If either of these keywords are not in the header then Helioviewer searches for the RSUN_ARC keyword. The Sun's radius in image pixels is then calculated as RSUN_ARC/CDELT. |
 | NAXIS1   | Image width in pixels |
 | NAXIS2   | Image height in pixels |
 | CRPIX1 / CRPIX2   | x,y pixel coordinate of the reference pixel measured from the bottom left of the image. Can be outside of the image |
