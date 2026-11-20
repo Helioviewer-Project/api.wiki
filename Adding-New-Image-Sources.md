@@ -16,61 +16,44 @@ allows embedding arbitrary metadata in the files,
 allows reading partial regions of an image,
 and allows multiple images to be merged into a single file.
 
-In order for data to be used in Helioviewer, the FITS images have to be converted into grayscale JPEG2000 files, with the FITS header containing World Coordinate System (WCS) information embedded as XML within the JPEG2000 file. Example JPEG2000 headers are shown below. Helioviewer Project clients - helioviewer.org, JHelioviewer and SunPy - use the FITS header information to correctly overlay images in the client.
+In order for data to be used in Helioviewer, the FITS images have to be converted into a grayscale JPEG2000 files, with the FITS header containing World Coordinate System (WCS) information embedded as XML within the jpeg2000 file. Example JPEG2000 headers are shown below. Helioviewer Project clients - helioviewer.org, JHelioviewer and SunPy - use the FITS header information to correctly overlay images in the client.
 
 Helioviewer clients read the `<fits>...</fits>` part of the JPEG2000 metadata to calculate where the image should be rendered in the client. If the source data is not provided so that "north is up", then the WCS in the `<fits>...</fits>` part of the JPEG2000 metadata needs to be changed to fulfill the "north is up" requirement. Although not required, we recommend storing the original rotation information in the `<helioviewer>...</helioviewer>` part of the metadata.
 
 ## Helioviewer Preprocessing
 Creation of FITS and JPEG2000 files are considered upstream processes.
-The Helioviewer Project doesn't manage creation of JPEG2000 files, we retrieve them from data providers.
+The Helioviewer Project doesn't manage creation of jpeg2000 files, we retrieve them from data providers.
 
-When Helioviewer gets a new source of JPEG2000 files, a patch has to be applied to Helioviewer's source code to be able to serve
+When Helioviewer gets a new source of jpeg2000 files, a patch has to be applied to Helioviewer's source code to be able to serve
 the images. The patch has to do the following:
 
-- Define where to get the jp2 image files (a *server definition*, section 4).
-- Add new database identifiers for the new data source (sections 2 and 3).
-- Define a selection hierarchy for the Helioviewer UI (i.e. user will select SOHO > LASCO > C2, or SDO > AIA > 304).
-- Define how to read the jp2 files if non-standard fields are used (section 1.b).
-- Define image processing steps such as adding color or making portions of the image transparent. **This is done in two places**: the image class used by screenshots (section 5) and the layer recipe used by the movie engine (section 5.c). A source that is missing from either one renders in the browser but fails in that product.
-- Define watermark information, the text that appears for the data source in Helioviewer movies & screenshots (the default is the label hierarchy, see 5.a).
-- Add attribution to the helioviewer.org About Dialog (`<web>/dialogs/about.php`).
+- Define where to get the jp2 image files.
+- Add new database identifiers for the new data source.
+- Define a selection hierarchy for the Helioviewer UI (i.e. user will select SOHO > LASCO > C2, or SDO > AIA > 304.
+- Define how to read the jp2 files if non-standard fields are used.
+- Define image processing steps such as adding color or making portions of the image transparent.
+- Define the same image processing steps for the movie engine (see section 5.c).
+- Define watermark information, the text that appears for the data source Helioviewer movies & screenshots.
+- Add attribution to the helioviewer.org About Dialog.
 
-After these updates are made, Helioviewer will be able to read a list of JPEG2000 files, add them to its internal database of images,
+After these updates are made, Helioviewer will be able to read a list of jpeg2000 files, add them to its internal database of images,
 and enable loading the images on Helioviewer.org and JHelioviewer.
-
-### Where things live (quick map)
-
-| What | Where |
-|------|-------|
-| Datasource ids and labels | `<api>/install/helioviewer/db.py` (`create_datasource_table`, `create_datasource_property_table`) and a dated `.sql` file in `<api>/install/database/` |
-| JP2 metadata parsing, custom label keys | `<api>/install/helioviewer/jp2parser.py` (`JP2parser.getData`, `get_detection_keys`, `get_storage_suffix`) |
-| Ingestion into the `images` table | `<api>/install/helioviewer/jp2.py` (`insert_images`) |
-| Download server definitions | `<api>/install/helioviewer/hvpull/servers/*.py`, registered in `<api>/install/helioviewer/hvpull/net/daemon.py` (`ImageRetrievalDaemon.get_servers`) |
-| Downloader entry point | `<api>/install/downloader.py` (`-d <server>`) |
-| Image class (screenshots, browser tiles, legacy movies) | `<api>/src/Image/ImageType/<INSTRUMENT>Image.php`, chosen by `<api>/src/Image/Factory.php` |
-| Movie layer recipe (fast movie engine) | `<api>/src/Movie/FastMovie.php`, `layerRecipe()` |
-| Color tables | `<api>/docroot/resources/images/color-tables/*.png`, generator `<api>/scripts/gen_color_tables/gen_color_table.php` |
-| Occulter / alpha masks (coronagraphs) | `<api>/docroot/resources/images/alpha-masks/*.png` |
-| About dialog attribution | `<web>/dialogs/about.php` |
 
 # 1. Gather Information
 In general, you will need to know the following things about your new datasource:
 
 * Where to get jp2 images. This can be a remote web directory with jp2 files, or a local folder with jp2 files.
-* All the different instruments and measurements that are provided by your new datasource, and an idea of the selection hierarchy.
+* All the different instruments and measurements that are provided by your new datasource, and an idea of the selection hierarchy 
 * Machine readable information available from your jp2 files. This comes from FITS metadata embedded as XML in the jp2 file.
 
 ## 1.a. Getting machine readable information
-This is the name that the data ingestion scripts will see when importing the jp2 image. To get the exact name, download a jp2 for each new measurement and run `get_jp2_info.py` on it. The script adds `../../install/helioviewer` to its import path, so run it **from its own directory**, with the Python virtual environment that the installer creates in `<api>/install/venv`:
+This is the name that the data ingestion scripts will see when importing the jp2 image. To get the exact name, download a jp2 for each new measurement, and execute `<api>/management/data/get_jp2_info.py <jp2 file>`
 
-```
-cd <api>/management/data
-../../install/venv/bin/python get_jp2_info.py <jp2 file>
-```
+NOTE: This script requires a connection to the Helioviewer database, so it should be executed within a Helioviewer server environment.
+If you're using the docker compose environment, then execute this within the helioviewer-cli container. Inside the
+container, source the python virtual environment via `source ~/venv/bin/activate`. This script lives in `~/api/management/data`.
 
-NOTE: This script connects to the Helioviewer database (it reads `<api>/install/settings/settings.cfg`, or the file given with `-c`), so it must run where the database is reachable. In the docker compose environment that is the `api` container, where the API is checked out at `/var/www/api.helioviewer.org` and the venv is at `/var/www/api.helioviewer.org/install/venv`.
-
-This will print the information found in the FITS header which is needed for data ingestion, and says `<value> not found in database` for every level that does not exist yet. For example, for EUI HRI 1216, it prints the following
+This will print the information found in the FITS header which is needed for data ingestion. For example, for EUI HRI 1216, it prints the following
 
 ```
 observatory: Solar_Orbiter
@@ -79,119 +62,70 @@ detector: HRI_LYA
 measurement: 1216
 ```
 
-These are the values that must be set as `fitsName` in the `datasource_property` table for data ingestion to work.
-
-Caveat: `get_jp2_info.py` has its own small copy of the custom-key table (`OBSERVATORY_KEYWORDS`, RHESSI and Hinode only). The ingestion itself uses `JP2parser.get_detection_keys()` in `jp2parser.py`, which also knows PUNCH and SPICE. If you add custom keys (1.b), the ingestion list is the one that matters; update the script's copy too if you want it to print your keys.
+These are the values that must be set in the `datasource_property` table for data ingestion to work.
 
 ## 1.b Custom Labels
 
 The default `observatory`, `instrument`, `detector`, `measurement` covers the hierarchy for many data sources,
-but it doesn't cover all of them. For example, RHESSI uses `observatory`, `energy band`, `reconstruction method`; Hinode XRT uses two filters; PUNCH uses the product title; SPICE uses a spectral line.
+but it doesn't cover all of them. For example, the RHESSI instrument uses `observatory`, `energy band`, `reconstruction method` instead.
 
-The list of keys that identify a source is in one place now: `jp2parser.py:JP2parser.get_detection_keys(img)`. Both `jp2.py:insert_images` and the rest of the pipeline call it. The current table is:
+To enable custom fields, you must enable the pipeline to extract your desired labels from the jp2 metadata by updating `jp2parser.py:JP2parser:getData`. For reference, RHESSI is handled by adding extra processing. pseudocode below:
 
-```python
-if img['observatory'] == "Hinode":
-    leafs = ["observatory", "instrument", "detector", "filter1", "filter2"]
-elif img["observatory"] == "RHESSI":
-    leafs = ["observatory", "energy_band", "reconstruction_method"]
-elif img["observatory"] == "PUNCH":
-    leafs = ["observatory", "instrument", "title"]
-elif img["instrument"] == "SPICE":
-    leafs = ["observatory", "instrument", "measurement", "line"]
-else:
-    leafs = ["observatory", "instrument", "detector", "measurement"]
+```
+def getData():
+  ...
+    if image["observatory"] == "RHESSI":
+      execute rhessi specific processing
+  ...
+
+def _process_rhessi_extras(...):
+  add energy band to the data dictionary.
+  add reconstruction method to the data dictionary.
 ```
 
-To add custom labels for a new source:
+Then in `jp2.py:insert_images`, update the processing to read your labels.
+This function reads the fields returned by `jp2parser`'s `getData()`.
 
-1. In `JP2parser.getData()`, read your extra values from the JP2 metadata into the image dictionary. RHESSI does this in `_process_rhessi_extras`, SPICE in `_get_spice_line`; the same method is also where per-source fixes of the standard fields live (CCOR-2's measurement is forced to `white-light` there, for example).
-2. Add a branch to `get_detection_keys()` returning your key list, in the order of the UI hierarchy.
-3. If the files should be stored under a directory other than the default `nickname/YYYY/MM/DD/measurement`, add a branch to `get_storage_suffix()` as Hinode, RHESSI and PUNCH do.
-
-The `datasource_property` rows (section 3) then use your key names' values as `fitsName`.
+```
+if img["observatory"] == "RHESSI":
+  leafs = ["observatory", "energy_band", "reconstruction_method"]
+```
 
 # 2. Create Datasource IDs
-The first step is to create new ids for each measurement. Update `<api>/install/helioviewer/db.py:create_datasource_table` with the new data source, so that fresh installs get it.
+The first step is to create new ids for each measurement. Update `<api>/install/helioviewer/db.py:create_datasource_table` with the new data source.
 
-If you already have a database instance running, then also insert that new data source into the existing `datasources` table. Create a sql file with the insert statements in `<api>/install/database/`, named `YYYY_MM_DD_<source>.sql`, to help mirrors easily update their database. Recent examples to copy from: `2026_09_10_solohi_source.sql` (one source), `2026_07_23_spice_source.sql` (eight sources), `2025_05_30_ccor.sql` (two sources plus a label rename).
+If you already have a database instance running, then also insert that new data source into the existing datasources table. Create a sql file with the insert statement in `<api>/install/database` to help mirrors easily update their database.
 
-The table's columns are:
-
-```sql
-INSERT INTO datasources (id, name, description, units, layeringOrder, enabled, sourceIdGroup, displayOrder)
-VALUES (503, 'SoloHI', 'Solar Orbiter Heliospheric Imager', NULL, 1, 0, '', 0);
-```
-
-(`groupOne`, `groupTwo`, `groupThree` also exist and default to 0.)
-
-Pick an `id` that does not collide with anything in `db.py` or in the existing sql files; sources added recently used blocks well above the historical ids (SoloHI 503, SPICE 601-608). Keep the same id on every mirror.
-
-TODO: Still need to understand `layeringOrder`, `sourceIdGroup`, and `displayOrder`. For now just set:
-- `layeringOrder` to 1 (disk images). The table uses 2 for LASCO C2 and 3 for LASCO C3, so a coronagraph with a larger field of view gets a larger number and is layered above the disk.
-- `sourceIdGroup` to `''`
-- `displayOrder` to 0
-- `enabled` to 0. The ingestion flips `enabled` to 1 the first time it stores an image for the source (`db.py:enable_datasource`), and the UI lists only enabled sources.
+TODO: Still need to understand layeringOrder, sourceIdGroup, and displayOrder. For now just set:
+- layeringOrder to 1
+- sourceIdGroup to ''
+- displayOrder to 0
+- Set enabled to 0
 
 # 3. Create datasource properties
-Each new data source created in step 2 needs fields added to the `datasource_property` table. This is the text that will show up in the UI. Typically this will use uiOrder 1, 2, 3, 4 in the form Observatory, Instrument, Detector, Measurement. All of this information can be gathered with the information in section 1.a. If you're using custom fields, the `name` field can be used to set the label, and the
+Each new data source created in step 2 need fields added to the `datasource_property` table. This is the text that will show up in the UI. Typically this will use uiOrder 1, 2, 3, 4 in the form Observatory, Instrument, Detector, Measurement. All of this information can be gathered with information in section 1.a. If you're using custom fields, the `name` field can be used to set the label, and the
 `fitsName` field should match the value read from a jp2 file for your custom label.
 
 Add these property insertions to the sql file created in section 2.
 
-```sql
-INSERT INTO datasource_property (sourceId, label, name, fitsName, description, uiOrder)
-VALUES
-    (503, 'Observatory', 'SOLO',   'Solar_Orbiter', 'Solar Orbiter', 1),
-    (503, 'Instrument',  'SoloHI', 'SoloHI',        'SoloHI',        2),
-    (503, 'Measurement', 'Difference Mosaic', '5400', 'Difference Mosaic', 3);
-```
-
-- `label` is the level: Observatory, Instrument, Detector, Measurement (or your custom label names).
-- `name` is the display name that will be shown in the web application. It is also what the API code sees (see 5.a: the image class and the movie recipe are chosen from these names, not from `fitsName`).
-- `fitsName` is the value in the image metadata used for data ingestion.
-- `description` should be the expanded name of the acronym.
-- `uiOrder` is the order the dropdowns should appear. **It must be unique within a source**: CCOR-2 shipped with two rows at uiOrder 2 and needed a fix (`2026_09_24_ccor2_fix.sql`).
+`name` Is the display name that will be shown in the web application
+`fitsName` Is the value in the image metadata used for data ingestion
+`description` should be the expanded name of the acronym.
+`uiOrder` is the order the dropdowns should appear.
 
 # 4. Add a Server Description
-The server description points Helioviewer to the URL used for downloading images for the new datasource. It lives in `<api>/install/helioviewer/hvpull/servers/`. Each file defines a class extending `DataServer` (or `DataServerPauseDelayDefinesDefaultStartTime`) from `servers/__init__.py`, with `compute_directories()` returning the directories to browse for a date range. Refer to other server definitions in that folder for implementation details; `solohi.py` and `spice.py` are small recent ones.
+The server description points Helioviewer to the URL used for downloading images for the new datasource. It lives in `<api>/helioviewer/hvpull/servers`. Refer to other server definitions in that folder for implementation details.
 
-After defining the server definition, register it in `<api>/install/helioviewer/hvpull/net/daemon.py`, in `ImageRetrievalDaemon.get_servers()`. This returns a dictionary in the form `{filename: ClassName}`; add your filename, classname pair to it. (It used to be in `daemon.py` at the hvpull root; the file moved to `hvpull/net/`.)
+After defining the server definition, you must update `daemon.py` with the new server in the `get_servers()` function. This simply returns a dictionary in the form `{filename: server_class}`, add your new filename, classname pair to the dictionary.
 
-The `filename` mentioned above is the name that will be used for the `-d` parameter of `downloader.py`:
+The `filename` mentioned above is the name that will be used for the `-d server` parameter in downloader.py.
 
-```
-cd <api>/install
-venv/bin/python downloader.py -d <filename> -s <start> -e <end>
-```
+# 5 Add Image to API
+The API backend needs to know how to handle the new image type. Therefore a new class must be defined in `<api>/src/Image/ImageType`. The new image should have a class name of `Image_ImageType_xxxImage`. Use `EUIVImage.php` as your starting point as its the simplest form of image source.
 
-There is a test for the registration pattern in `<api>/install/__test__/test_spice.py` that you can copy for your server.
+In the constructor you must set a color table (see 5.b) and you must define the `getWaterMarkName()` function.
 
-# 5. Add Image to API
-The API backend needs to know how to handle the new image type. This has to be done in **two** places, because the screenshot renderer and the movie engine are separate code:
-
-- 5.a / 5.b: an image class in `<api>/src/Image/ImageType/`, used by screenshots, the browser's tiles and the legacy movie path.
-- 5.c: a case in `FastMovie::layerRecipe()`, used by every movie made since the fast movie engine was deployed (November 2026).
-
-## 5.a Image class (screenshots and tiles)
-
-Create a new class in `<api>/src/Image/ImageType`. The class name must be `Image_ImageType_xxxImage` and the file `xxxImage.php`. Use `EUIImage.php` as your starting point as it is the simplest form of image source (there is no `EUIVImage.php`).
-
-`xxx` is not free to choose: `<api>/src/Image/Factory.php:getImageClass()` derives it from the `name` values of the source's `datasource_property` rows (the `$uiLabels` array below). The rule is:
-
-| labels | class |
-|--------|-------|
-| `[*, SECCHI, CORn, ...]` | `CORImage` |
-| `[*, SECCHI, X, ...]` | `strtoupper(X)Image` (EUVI) |
-| `[TRACE, ...]` | `TRACEImage` |
-| `[Hinode, ...]` | `XRTImage` |
-| `[RHESSI, ...]` | `RHESSIImage` |
-| `[PUNCH, ...]` | `PUNCHImage` |
-| anything else | `strtoupper(instrument label)Image`, e.g. `[SDO, AIA, ...]` -> `AIAImage` |
-
-So for a standard hierarchy, name the file after the upper-cased Instrument `name` (`SoloHI` -> `SOLOHIImage.php`). If your observatory label needs its own rule (one instrument name shared by several observatories, or a name with characters that cannot be in a file name such as `CCOR-1`), add a branch to `getImageClass()`.
-
-In the constructor you must set a color table (see 5.b). In this context, `$uiLabels` is an array of Observatory, Instrument, Detector, Measurement in the form:
+In this context, `$uiLabels` is an array of Observatory, Instrument, Detector, Measurement in the form:
 
 ```
 {
@@ -216,63 +150,41 @@ In the constructor you must set a color table (see 5.b). In this context, `$uiLa
 
 These were defined in section 3.
 
-`getWaterMarkName()` no longer has to be defined: the base class `Image_HelioviewerImage` returns the label names joined with spaces (`SDO AIA 304`). Override it only if the watermark should say something else.
+# 5.b.
+You will also need to create color tables for the image. For this you will need to work with the Helioviewer team to gather information about the desired colors. There may be some manual effort here. For EUI I was given a text file describing the RGB colors that I needed to convert into the png usable for helioviewer. If you have a text file with the RGB values available, you may use `<api>/scripts/gen_color_tables/gen_color_table.php` to create the png.
 
-A coronagraph also needs an occulter mask: a PNG in `<api>/docroot/resources/images/alpha-masks/` and the mask options in the constructor; see `LASCOImage.php`, `CORImage.php`, `COSMOImage.php` or `PUNCHImage.php`.
+When you have the appropriate color pngs in `<api>/docroot/resources/images/color-tables`, then program your `***Image.php` class to return the appropriate color table.
 
-## 5.b Color tables
-
-You will also need to create color tables for the image. For this you will need to work with Jack and/or Bogden to gather information about the desired colors. There may be some manual effort here. For EUI I was given a text file describing the RGB colors that I needed to convert into the png usable for helioviewer. If you have a text file with the RGB values available, you may use `<api>/scripts/gen_color_tables/gen_color_table.php` to create the png (the expected input is one `r g b` triple per line, 256 lines).
-
-Put the png in `<api>/docroot/resources/images/color-tables/`. The existing files follow `<OBSERVATORY>_<INSTRUMENT>_<measurement>.png` (`SDO_AIA_304.png`, `STEREO_EUVI_171.png`) or `<INSTRUMENT>_<measurement>.png` (`EUI_174.png`, `SUVI_94.png`); a grayscale source (HMI, MDI, GONG) uses no table at all.
-
-Then program your `xxxImage.php` class to return the appropriate color table (`$this->setColorTable($path)` before calling the parent constructor), and reference the same file in the movie recipe (5.c).
-
-## 5.c Movie layer recipe (fast movie engine) - required since November 2026
-
-Movies are no longer rendered through the image classes. The movie engine, `<api>/src/Movie/FastMovie.php`, decodes and colours each layer itself, and it has its own table of what makes each instrument look right: `layerRecipe(array $uiLabels, string $date)`. **A source that is not in this table cannot be put in a movie.** The engine throws `No image type for layer <Obs>/<Instr>/<...>` for the layer, each frame fails, and after 4 failed frames the movie is aborted with
+# 5.c. Add the Image to the Movie Engine
+Movies are made by a separate engine, `<api>/src/Movie/FastMovie.php`, which does not use the `***Image.php` classes. It has its own table of how each instrument is rendered, the `layerRecipe()` method: the color table, the brightness correction and the occulter mask for every instrument. A new data source must be added there too, otherwise screenshots and the browser work but every movie of the source fails with
 
 ```
-Error encountered during movie frame compilation: ... No image type for layer SOLO/SoloHI/Difference Mosaic
+No image type for layer <Observatory>/<Instrument>/<Detector>/<Measurement>
 ```
 
-in the worker log and in the movie's error status. The browser still shows the images (tiles do not go through this table), which is why a missing recipe is easy to overlook.
+in the movie worker log and in the movie's error status.
 
-`layerRecipe()` picks an instrument key from the label names with the same rules as `Image_Factory::getImageClass()` (5.a), then switches on it. Add a `case` for your key that fills in whichever of these apply:
+`layerRecipe()` derives an instrument key from the `name` values of the source's `datasource_property` rows, with the same rules as `Image_Factory::getImageClass()` uses to pick the `***Image.php` class (by default the upper-cased Instrument name). Add a `case` for your key to the `switch` in `layerRecipe()`:
 
 ```php
-case 'SOLOHI':
-    $recipe['colorTable'] = $tables . 'SoloHI.png';         // the png from 5.b, or leave false for grayscale
+case 'XXX':
+    $recipe['colorTable'] = $tables . 'XXX_' . $names[3] . '.png';
     break;
 ```
 
-The recipe array has these fields:
+The recipe fields are:
 
-| field | meaning | example |
-|-------|---------|---------|
-| `colorTable` | path of the color table png, or `false` for grayscale | `$tables . 'SDO_AIA_' . $wavelength . '.png'` |
-| `brightness` | brightness correction factor, or `null` | AIA 304 via `Helper_ImageBrightness` |
-| `mask` | occulter mask: `file`, `width`, `height`, `useOffset`, `blackExtent`, optionally `centerTransparent` | see the `LASCO`, `COR`, `COSMO`, `PUNCH` cases |
-| `palettedJP2` | `true` when the JP2 carries its own palette and must not be coloured | SWAP before 2013-06-27 |
-| `verifyGrayscale` | check the decoded image is grayscale before colouring | SWAP on 2013-06-27 |
+- `colorTable`: path of the color table png from 5.b, or `false` for a grayscale source (HMI, MDI, GONG use none).
+- `brightness`: a brightness correction factor, or `null`. Only AIA uses it.
+- `mask`: the occulter mask for a coronagraph (`file`, `width`, `height`, `useOffset`, `blackExtent`, optionally `centerTransparent`). See the `LASCO`, `COR`, `COSMO` and `PUNCH` cases.
+- `palettedJP2` and `verifyGrayscale`: only for a source whose jp2 files carry their own palette (SWAP).
 
-Keep the recipe and the image class consistent: same color table file, same mask file and geometry. The two code paths are compared frame by frame when the engine changes, so a source that differs between them shows up as a screenshot that does not match its movie.
+Use the same color table and mask files as in your `***Image.php` class, so that a screenshot and a movie of the same request look the same. If you added a special rule to `Image_Factory::getImageClass()`, add the same rule to the key selection at the top of `layerRecipe()`.
 
-Notes:
+The movie workers are long-running processes and load `FastMovie.php` once at start. After editing it, restart the movie workers (in the docker compose environment: `docker compose restart movies`), otherwise they keep running the old table.
 
-- If you had to add a branch to `Image_Factory::getImageClass()` in 5.a, add the same branch to the key selection at the top of `layerRecipe()`.
-- Movie workers are long-running PHP processes (php-resque) and the worker parent loads `FastMovie.php` once at start. **Restart the movie workers after editing `FastMovie.php`**, otherwise they keep running the old table. In docker compose: `docker compose restart movies`; on a host that runs `scripts/movie_queue.tcsh` from cron, stop the workers and let cron, or a hand run of the script, start them again.
-- The unit tests in `<api>/tests/unit_tests/movies/` do not enumerate instruments; there is nothing to register there. `FastMovieColorTableTest` runs over every png in the color-tables directory, so a new table is covered automatically and must be a valid 256-entry table.
-
-# 6. Test
-Test `downloader.py` and make sure that the downloader is able to parse files from the new server, then check that the images appear in the `images` table and in Helioviewer's data selector.
-
-Then test every product, because they are separate code paths:
-
-1. **Tiles / browser**: open the source in the web client.
-2. **Screenshot**: `?action=takeScreenshot&date=...&imageScale=...&layers=[<Obs>,<Instr>,<Det>,<Meas>,1,100]&x1=...&y1=...&x2=...&y2=...&display=true` (or the screenshot button). This exercises the image class from 5.a.
-3. **Movie**: make a short movie of the source (the movie button, or `?action=queueMovie&...` followed by `?action=getMovieStatus&id=<id>&format=mp4&verbose=true` until `status` is 2). This exercises the recipe from 5.c. A missing recipe shows as `status: 3` with the `No image type for layer` error, and the same line in the movie worker log.
-4. If the source is a coronagraph, check the occulter is transparent in both the screenshot and the movie, and that a disk layer underneath shows through.
+# 6 Test
+That's all that needs to be done. Test downloader.py and make sure that the downloader is able to parse files from the new server. Then check Helioviewer to verify how the images are displayed. Make a screenshot and a short movie of the new source: they go through different code (5 and 5.c), so test both.
 
 # Appendix A - Troubleshooting
 This section details problems that have been observed when trying to add new image sources.
@@ -283,7 +195,7 @@ Seen when attempting to add Solar Orbiter data to Helioviewer.
 ValueError: time data 'solo_L3_eui-fsi174-i' does not match format '%Y_%m_%d__%H_%M_%S'
 ```
 
-The downloader takes the file's time from its name. The default parser, `get_datetime_from_file()` in `hvpull/servers/__init__.py`, now searches the file name for any of `YYYY_MM_DD__HH_MM_SS`, `YYYYMMDDTHHMMSS` or `YYYYMMDDHHMMSS`, so most names work without changes. If your names use another layout, override the `get_datetime_from_file(self, filename)` method in your server definition; `iris.py`, `solohi.py`, `punch.py` and `solar_orbiter.py` do this. The current error text is `No valid datetime format found in filename: ...`.
+At the time of writing `daemon.py` assumed the first 20 characters of the filename contain the date. That is not the case for Solar Orbiter images. To work around this, the server definitions have been updated with a function `get_datetime_from_file` which can be used to override this behavior. If this function is not defined, then the old behavior will be used. Otherwise, you must implement your own time parser in the server definition by implementing a function named `get_datetime_from_file` for this. See `solar_orbiter.py` for details.
 
 ## Missing Database Values
 If you get a `KeyError` in `jp2.py:insert_images` it is most likely because some field is missing from the database.
@@ -294,21 +206,15 @@ The error looks like this:
 KeyError: '304'
 ```
 
-If you see this, check the file that it's failing on, and refer to section 1.a for details on what to add to the database. If the key that fails is one of your custom labels, also check `JP2parser.get_detection_keys()` (1.b).
+If you see this, check the file that it's failing on, and refer to section 1.a. for details on what to add to the database.
 
-## Movies fail with "No image type for layer"
+## Movies Fail With "No image type for layer"
 ```
 frame 1/30 FAILED (failure 1/3): No image type for layer SOLO/SoloHI/Difference Mosaic
-...
 Error encountered during movie frame compilation: ... No image type for layer SOLO/SoloHI/Difference Mosaic
 ```
-The source has no case in `FastMovie::layerRecipe()` (section 5.c). Add it and restart the movie workers. If the case is there and the error persists, the workers are still running the old code: restart them.
 
-## Screenshots fail with "Class 'Image_ImageType_xxxImage' not found"
-The source has no image class, or the file name does not match what `Image_Factory::getImageClass()` derives from the labels (section 5.a). Check the Instrument `name` in `datasource_property` against the file name.
-
-## Movie and screenshot of the same request look different
-The image class (5.a) and the movie recipe (5.c) disagree on the color table, the mask or the brightness correction. Make them reference the same files.
+The source has no `case` in `FastMovie::layerRecipe()`, see section 5.c. Add it and restart the movie workers. If the case is there and the error persists, the workers are still running the old code: restart them.
 
 # Appendix B - FITS Fields
 For the best compatibility and user experience, the FITS header should be transformed into XML and embedded as an XMLBox in the JPEG2000 header.
@@ -541,7 +447,7 @@ The structure of the JPEG2000 header is
  </helioviewer>
 </meta>
 ```
-Helioviewer depends on information in the `<fits>...</fits>` header to position images. The `<helioviewer>...</helioviewer>` enclosure can be used to store provenance and data processing information as needed. The `<helioviewer>` keyword is also used by SunPy to distinguish the JPEG2000 image from its source FITS file. Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details. Having the full header means if there is an update to take advantage of other features present in the header, the information will already be present in the header.
+Helioviewer depends on information in the `<fits>...</fits>` header to position images. The `<helioviewer>...</helioviewer>` enclosure can be used to store provenance and data processing information as needed. The `<helioviewer>` keyword is also used by SunPy to distinguish the JPEG2000 image from its source FITS file.  Helioviewer.org also allows viewing the full FITS metadata in case users are interested in more specific details. Having the full header means if there is an update to take advantage of other features present in the header, the information will already be present in the header.
 
 In case the header is missing some fields required by Helioviewer, this is a list of required values:
 
