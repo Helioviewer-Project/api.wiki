@@ -187,9 +187,9 @@ Create a new class in `<api>/src/Image/ImageType`. The class name must be `Image
 | `[Hinode, ...]` | `XRTImage` |
 | `[RHESSI, ...]` | `RHESSIImage` |
 | `[PUNCH, ...]` | `PUNCHImage` |
-| anything else | `strtoupper(instrument label)Image`, e.g. `[SDO, AIA, ...]` â†’ `AIAImage` |
+| anything else | `strtoupper(instrument label)Image`, e.g. `[SDO, AIA, ...]` -> `AIAImage` |
 
-So for a standard hierarchy, name the file after the upper-cased Instrument `name` (`SoloHI` â†’ `SOLOHIImage.php`). If your observatory label needs its own rule (one instrument name shared by several observatories, or a name with characters that cannot be in a file name such as `CCOR-1`), add a branch to `getImageClass()`.
+So for a standard hierarchy, name the file after the upper-cased Instrument `name` (`SoloHI` -> `SOLOHIImage.php`). If your observatory label needs its own rule (one instrument name shared by several observatories, or a name with characters that cannot be in a file name such as `CCOR-1`), add a branch to `getImageClass()`.
 
 In the constructor you must set a color table (see 5.b). In this context, `$uiLabels` is an array of Observatory, Instrument, Detector, Measurement in the form:
 
@@ -228,7 +228,7 @@ Put the png in `<api>/docroot/resources/images/color-tables/`. The existing file
 
 Then program your `xxxImage.php` class to return the appropriate color table (`$this->setColorTable($path)` before calling the parent constructor), and reference the same file in the movie recipe (5.c).
 
-## 5.c Movie layer recipe (fast movie engine) â€” required since November 2026
+## 5.c Movie layer recipe (fast movie engine) - required since November 2026
 
 Movies are no longer rendered through the image classes. The movie engine, `<api>/src/Movie/FastMovie.php`, decodes and colours each layer itself, and it has its own table of what makes each instrument look right: `layerRecipe(array $uiLabels, string $date)`. **A source that is not in this table cannot be put in a movie.** The engine throws `No image type for layer <Obs>/<Instr>/<...>` for the layer, each frame fails, and after 4 failed frames the movie is aborted with
 
